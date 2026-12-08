@@ -32,16 +32,14 @@ function httpsUrl(source: string | undefined): URL | undefined {
   }
 }
 
-const base = httpsUrl(import.meta.env.VITE_PUBLIC_MATERIALS_BASE_URL)
-if (base) {
-  base.pathname = base.pathname.replace(/\/$/, '') + '/'
-  base.search = ''
-  base.hash = ''
-}
-const materialsUrl = httpsUrl(import.meta.env.VITE_MATERIALS_URL)?.href
+const repo = httpsUrl(import.meta.env.VITE_MATERIALS_URL)
+const materialsUrl = repo?.href
+const repoBase = materialsUrl ? new URL(materialsUrl.replace(/\/$/, '') + '/') : undefined
 const qrValue = import.meta.env.VITE_MATERIALS_QR
 const qr = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(qrValue ?? '') ? qrValue : undefined
-const href = computed(() => base && entry.value ? new URL(entry.value.view, base).href : undefined)
+const href = computed(() => repoBase && entry.value
+  ? new URL(`blob/main/${entry.value.github}`, repoBase).href
+  : undefined)
 </script>
 
 <style scoped>

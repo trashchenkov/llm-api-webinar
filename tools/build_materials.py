@@ -47,6 +47,14 @@ for route_item in route:
     anchor = f'<a name="{route_item["id"]}"></a>'
     if route_item["id"] != slug:
         assert readme.count(anchor) == 1, f"Missing or duplicate README anchor for {slug}"
+    github_file, _, github_anchor = route_item["github"].partition("#")
+    github_page = (ROOT / github_file).read_text(encoding="utf-8").splitlines()
+    if github_anchor:
+        assert any(
+            line.lstrip("# ").lower().replace(" ", "-") == github_anchor
+            for line in github_page if line.startswith("# ")
+            or line.startswith("## ") or line.startswith("### ")
+        ), f"Missing GitHub heading: {route_item['github']}"
     target = ROOT / route_item["file"]
     assert target.is_file(), f"Missing target: {target}"
     view, _, fragment = route_item["view"].partition("#")

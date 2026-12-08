@@ -4,9 +4,9 @@
 способа отправить запрос к GigaChat, разберём вызов инструмента и подключим
 GigaChat 4 к Codex CLI, чтобы исправить отмену хода в Sokoban.
 
-- [Читать блокнот без Jupyter](https://trashchenkov.github.io/llm-api-webinar/llm-api.html) · [файл блокнота для запуска](llm-api.ipynb).
-- [Смотреть слайды](https://trashchenkov.github.io/llm-api-webinar/slides/preview/index.html) · [PDF](https://trashchenkov.github.io/llm-api-webinar/slides/llm-api-webinar.pdf).
-- [Запустить практику](#quick-start) · [задание с Codex](https://trashchenkov.github.io/llm-api-webinar/demos/codex/README.html#codex-demo).
+- [Блокнот Jupyter](llm-api.ipynb)
+- [Слайды (PDF)](slides/llm-api-webinar.pdf)
+- [Быстрый старт](#быстрый-старт) · [Демо Codex](demos/codex/README.md#демо-codex)
 
 ## Разделы вебинара
 
@@ -14,14 +14,12 @@ GigaChat 4 к Codex CLI, чтобы исправить отмену хода в 
 
 ### Быстрый старт
 
-**Для блокнота нужны Git и [uv](https://docs.astral.sh/uv/).** Скопируйте
-HTTPS-адрес репозитория из меню **Code** на GitHub. Вставьте адрес, когда
-первая команда выведет приглашение:
+**Для блокнота нужны Git и [uv](https://docs.astral.sh/uv/).**
 
 ```bash
-printf 'Вставьте HTTPS-адрес репозитория: '
-IFS= read -r REPO_URL
-git clone "$REPO_URL" llm-api-webinar && cd llm-api-webinar && uv sync --locked
+git clone https://github.com/trashchenkov/llm-api-webinar.git
+cd llm-api-webinar
+uv sync --locked
 ```
 
 Если материалы уже скачаны, откройте терминал в их папке и выполните
@@ -48,7 +46,7 @@ test -f .env || cp .env.example .env
   **ключ AI Studio**, не ключ OpenAI. Эти два имени (`OPENAI_API_KEY` и `OPENAI_BASE_URL`)
   предусмотрены Python SDK OpenAI.
 
-Для чтения HTML ключи не нужны.
+Для чтения блокнота ключи не нужны.
 [Скиллы по работе с GigaChat](https://github.com/trashchenkov/gigachat-skills)
 можно использовать со своим агентом, чтобы подключить нужный API.
 
@@ -63,7 +61,7 @@ codex --version
 
 [Официальные способы установки Codex CLI](https://github.com/openai/codex#quickstart).
 Эта команда только устанавливает программу. Как выбрать модель и запустить
-её с Codex, описано в разделе [«Подключение Codex»](#codex-setup).
+её с Codex, описано в разделе [«Подключение Codex»](#подключение-codex).
 
 ```bash
 uv run --locked jupyter lab llm-api.ipynb
@@ -75,21 +73,20 @@ uv run --locked jupyter lab llm-api.ipynb
 
 ### OAuth
 
-[Получение токена для GigaChat API v1/v2](https://trashchenkov.github.io/llm-api-webinar/llm-api.html#oauth)
-и отличие от ключа AI Studio.
+В блокноте: получение токена для GigaChat API v1/v2 и отличие от ключа AI Studio.
 
 <a name="api-text"></a>
 
 ### Текстовые запросы
 
-[Один вопрос через GigaChat API v1/v2 и GigaChat 4 в AI Studio](https://trashchenkov.github.io/llm-api-webinar/llm-api.html#api-text).
-[Тот же запрос через Python SDK](https://trashchenkov.github.io/llm-api-webinar/llm-api.html#python-sdk).
+В блокноте: один вопрос через GigaChat API v1/v2 и GigaChat 4 в AI Studio,
+затем тот же запрос через Python SDK.
 
 <a name="tool-calls"></a>
 
 ### Вызовы инструментов
 
-[Блокнот → Вызовы инструментов](https://trashchenkov.github.io/llm-api-webinar/llm-api.html#tool-calls). Один вопрос и одна функция в пяти форматах: объявление, вызов и результат. Для
+В блокноте: один вопрос и одна функция в пяти форматах. Для
 Responses и Messages [запустите локальный GPT2GIGA](extras/README.md) в отдельном
 терминале из того же окружения Python.
 
@@ -97,31 +94,31 @@ Responses и Messages [запустите локальный GPT2GIGA](extras/RE
 
 ### Шлюзы
 
-[Блокнот → Шлюзы](https://trashchenkov.github.io/llm-api-webinar/llm-api.html#gateways). Прямое подключение, LiteLLM и GPT2GIGA: какой запрос куда передаётся.
+В блокноте: прямое подключение, LiteLLM и GPT2GIGA — какой запрос куда передаётся.
 
 <a name="codex-setup"></a>
 
 ### Подключение Codex
 
-[Запуск LiteLLM и отдельного профиля Codex CLI](https://trashchenkov.github.io/llm-api-webinar/demos/codex/README.html#codex-setup).
+[Запуск LiteLLM и отдельного профиля Codex CLI](demos/codex/README.md#подключение-codex).
 
 <a name="codex-demo"></a>
 
 ### Демо Codex
 
-[Стартовая игра, задание и команда запуска](https://trashchenkov.github.io/llm-api-webinar/demos/codex/README.html#codex-demo).
+[Стартовая игра, задание и команда запуска](demos/codex/README.md#демо-codex).
 
 <a name="codex-verify"></a>
 
 ### Проверка результата
 
-[Как посмотреть изменения, прогнать тесты и проверить отмену хода](https://trashchenkov.github.io/llm-api-webinar/demos/codex/README.html#codex-verify).
+[Как посмотреть изменения, прогнать тесты и проверить отмену хода](demos/codex/README.md#проверка-результата).
 
 <a name="trace"></a>
 
 ### Трасса выполнения
 
-[Как разобрать журнал своего запуска Codex](https://trashchenkov.github.io/llm-api-webinar/llm-api.html#trace).
+В блокноте: как разобрать журнал своего запуска Codex.
 
 <a name="extras"></a>
 

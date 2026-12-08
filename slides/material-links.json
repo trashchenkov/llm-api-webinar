@@ -4,69 +4,79 @@
     "kind": "Терминал",
     "title": "Быстрый старт",
     "file": "README.md",
-    "view": "README.html#quick-start"
+    "view": "README.html#quick-start",
+    "github": "README.md#быстрый-старт"
   },
   "oauth": {
     "id": "oauth",
     "kind": "Блокнот",
     "title": "OAuth",
     "file": "llm-api.ipynb",
-    "view": "llm-api.html#oauth"
+    "view": "llm-api.html#oauth",
+    "github": "README.md#oauth"
   },
   "api-text": {
     "id": "api-text",
     "kind": "Блокнот",
     "title": "Текстовые запросы",
     "file": "llm-api.ipynb",
-    "view": "llm-api.html#api-text"
+    "view": "llm-api.html#api-text",
+    "github": "README.md#текстовые-запросы"
   },
   "tool-calls": {
     "id": "tool-calls",
     "kind": "Блокнот",
     "title": "Вызовы инструментов",
     "file": "llm-api.ipynb",
-    "view": "llm-api.html#tool-calls"
+    "view": "llm-api.html#tool-calls",
+    "github": "README.md#вызовы-инструментов"
   },
   "gateways": {
     "id": "gateways",
     "kind": "Блокнот",
     "title": "Шлюзы",
     "file": "llm-api.ipynb",
-    "view": "llm-api.html#gateways"
+    "view": "llm-api.html#gateways",
+    "github": "README.md#шлюзы"
   },
   "codex-setup": {
     "id": "codex-setup",
     "kind": "Терминал",
     "title": "Подключение Codex",
     "file": "demos/codex/README.md",
-    "view": "demos/codex/README.html#codex-setup"
+    "view": "demos/codex/README.html#codex-setup",
+    "github": "demos/codex/README.md#подключение-codex"
   },
   "codex-demo": {
     "id": "codex-demo",
     "kind": "Демо",
     "title": "Демо Codex",
     "file": "demos/codex/README.md",
-    "view": "demos/codex/README.html#codex-demo"
+    "view": "demos/codex/README.html#codex-demo",
+    "github": "demos/codex/README.md#демо-codex"
   },
   "codex-verify": {
     "id": "codex-verify",
     "kind": "Терминал",
     "title": "Проверка результата",
     "file": "demos/codex/README.md",
-    "view": "demos/codex/README.html#codex-verify"
+    "view": "demos/codex/README.html#codex-verify",
+    "github": "demos/codex/README.md#проверка-результата"
   },
   "trace": {
     "id": "trace",
     "kind": "Блокнот",
     "title": "Трасса выполнения",
     "file": "llm-api.ipynb",
-    "view": "llm-api.html#trace"
+    "view": "llm-api.html#trace",
+    "github": "README.md#трасса-выполнения"
   },
   "extras": {
     "id": "extras",
     "kind": "Приложение",
     "title": "Приложения",
     "file": "extras/README.md",
-    "view": "extras/README.html"
+    "view": "extras/README.html",
+    "github": "extras/README.md"
   }
 }
