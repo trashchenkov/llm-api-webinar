@@ -1,0 +1,124 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API языковых моделей: от HTTP-запроса до Codex CLI</title>
+<style>
+:root{color-scheme:light dark;font:17px/1.58 system-ui,sans-serif}
+body{margin:0}main{max-width:900px;margin:auto;padding:28px 22px 80px}
+nav{display:flex;flex-wrap:wrap;gap:10px 24px;margin:0 0 32px}
+h1{line-height:1.16}h2,h3{margin-top:1.7em}a{text-underline-offset:3px}
+pre{overflow:auto;padding:12px 16px;background:#edf2f7;border-radius:6px}
+code{font-size:.9em}table{border-collapse:collapse;display:block;overflow:auto}
+th,td{border:1px solid #8796a0;padding:6px 10px}
+@media(prefers-color-scheme:dark){pre{background:#242c36}}
+</style>
+</head>
+<body><main>
+<nav><a href="README.html">Материалы вебинара</a><a href="llm-api.html#tool-calls">Блокнот: вызовы инструментов</a></nav>
+<h1 id="api-языковых-моделей-от-http-запроса-до-codex-cli">API языковых моделей: от HTTP-запроса до Codex CLI</h1>
+<p>Материалы дополнительного вебинара «Разработка ИИ-агентов». Сравним три
+способа отправить запрос к GigaChat, разберём вызов инструмента и подключим
+GigaChat 4 к Codex CLI, чтобы исправить отмену хода в Sokoban.</p>
+<p><a href="llm-api.ipynb">Блокнот Jupyter</a> · <a href="llm-api.html">HTML без Jupyter</a> ·
+<a href="slides/preview/index.html">презентация в браузере</a> (<a href="slides/llm-api-webinar.pdf">PDF</a>) ·
+<a href="demos/codex/README.html">практика с Codex</a>.</p>
+<p>Для локального просмотра откройте <a href="README.html">страницу материалов в HTML</a>.
+На GitHub этот README отображается как обычная страница.</p>
+<p><strong>Практика начинается с <a href="#quick-start">клонирования и настройки</a>.</strong>
+<a href="GLOSSARY.html">Глоссарий</a> объясняет термины из примеров.</p>
+<p>Ячейки с запросами обращаются к API. Для выполнения нужны сеть и настройки
+из <code>.env.example</code>; для чтения можно открыть <a href="llm-api.html">HTML блокнота</a>.
+Запросы используют квоту соответствующего сервиса.</p>
+<h2 id="указатели-со-слайдов">Указатели со слайдов</h2>
+<p>На слайдах напечатаны те же названия, что здесь и в заголовках материалов.
+Если вы открыли PDF без доступа к ссылкам, найдите нужный указатель на этой странице.</p>
+<p><a name="quick-start"></a></p>
+<h3 id="быстрый-старт">Быстрый старт</h3>
+<p><strong>Для блокнота нужны Git и <a href="https://docs.astral.sh/uv/">uv</a>.</strong> Скопируйте
+HTTPS-адрес репозитория из меню <strong>Code</strong> на GitHub. Вставьте адрес, когда
+первая команда выведет приглашение:</p>
+<pre><code class="language-bash">printf 'Вставьте HTTPS-адрес репозитория: '
+IFS= read -r REPO_URL
+git clone &quot;$REPO_URL&quot; llm-api-webinar &amp;&amp; cd llm-api-webinar &amp;&amp; uv sync --locked
+</code></pre>
+<p>Если материалы уже скачаны, откройте терминал в их папке и выполните
+только <code>uv sync --locked</code>. Эта команда ставит зависимости Python, но не Codex CLI.</p>
+<p><strong>Для практики с Codex</strong> дополнительно нужны Node.js с npm и запущенный
+Docker. Codex CLI — программа для терминала: она передаёт задачу модели,
+читает и редактирует файлы в рабочей папке, запускает команды и тесты.
+Для одного только блокнота Codex, Node.js и Docker не нужны.</p>
+<p>Для запросов к API заведите локальный <code>.env</code> из шаблона, не перезаписывая уже
+настроенный файл.</p>
+<pre><code class="language-bash">test -f .env || cp .env.example .env
+</code></pre>
+<p>Где взять ключи для повторения дома:</p>
+<ul>
+<li>GigaChat API v1/v2: <a href="https://developers.sber.ru/studio/workspaces/my-space/get/gigachat-api">личный кабинет Sber Developers</a>
+и <a href="https://developers.sber.ru/docs/ru/gigachat/api/main">документация</a>. Настройки в <code>.env</code> — <code>GIGACHAT_*</code>.</li>
+<li><a href="https://aistudio.giga.chat/">AI Studio</a>: <a href="https://aistudio.giga.chat/api-keys">API-ключи</a>
+и <a href="https://aistudio.giga.chat/docs/api">документация</a>. В <code>OPENAI_API_KEY</code> записываем
+<strong>ключ AI Studio</strong>, не ключ OpenAI. Эти два имени (<code>OPENAI_API_KEY</code> и <code>OPENAI_BASE_URL</code>)
+предусмотрены Python SDK OpenAI.</li>
+</ul>
+<p>Для чтения HTML ключи не нужны.
+<a href="https://github.com/trashchenkov/gigachat-skills">Скиллы по работе с GigaChat</a>
+можно использовать со своим агентом, чтобы подключить нужный API.</p>
+<p>Codex CLI для демо: если он уже установлен, сначала проверьте версию. Для
+воспроизведения стенда использовали <strong>0.172.0</strong>; не меняйте рабочую установку
+только ради занятия. Для чистого учебного окружения с Node.js и npm:</p>
+<pre><code class="language-bash">npm install -g @openai/codex@0.172.0
+codex --version
+</code></pre>
+<p><a href="https://github.com/openai/codex#quickstart">Официальные способы установки Codex CLI</a>.
+Эта команда только устанавливает программу. Как выбрать модель и запустить
+её с Codex, описано в разделе <a href="#codex-setup">«Подключение Codex»</a>.</p>
+<pre><code class="language-bash">uv run --locked jupyter lab llm-api.ipynb
+</code></pre>
+<p>Начните с раздела <strong>OAuth</strong>. Первая ячейка читает настройки, следующая запрашивает
+токен. HTTP-примеры и примеры с SDK выполняются в том же окружении Jupyter.
+Прямые запросы к AI Studio используют ключ AI Studio; OAuth нужен классическим v1/v2.</p>
+<h3 id="oauth">OAuth</h3>
+<p><a href="llm-api.html#oauth">Раздел в HTML</a> · <a href="llm-api.ipynb">Блокнот Jupyter</a>. Получение OAuth-токена для GigaChat API v1/v2 и отличие от ключа AI Studio.</p>
+<p><a name="api-text"></a></p>
+<h3 id="текстовые-запросы">Текстовые запросы</h3>
+<p><a href="llm-api.html#api-text">Раздел в HTML</a> · <a href="llm-api.ipynb">Блокнот Jupyter</a>. Один запрос через GigaChat API
+v1/v2 и в GigaChat 4 через AI Studio. <a href="llm-api.html#python-sdk">Тот же запрос через Python SDK</a>
+можно повторить после сравнения HTTP-запросов.</p>
+<p><a name="tool-calls"></a></p>
+<h3 id="вызовы-инструментов">Вызовы инструментов</h3>
+<p><a href="llm-api.html#tool-calls">Блокнот → Вызовы инструментов</a>. Один вопрос и одна функция в пяти форматах: объявление, вызов и результат. Для
+Responses и Messages <a href="extras/README.html">запустите локальный GPT2GIGA</a> в отдельном
+терминале из того же окружения Python.</p>
+<p><a name="gateways"></a></p>
+<h3 id="шлюзы">Шлюзы</h3>
+<p><a href="llm-api.html#gateways">Блокнот → Шлюзы</a>. Прямое подключение, LiteLLM и GPT2GIGA: какой запрос куда передаётся.</p>
+<p><a name="codex-setup"></a></p>
+<h3 id="подключение-codex">Подключение Codex</h3>
+<p><a href="demos/codex/README.html#codex-setup">Демо Codex → Подключение Codex</a>. Запуск LiteLLM и отдельного профиля Codex CLI.</p>
+<p><a name="codex-demo"></a></p>
+<h3 id="демо-codex">Демо Codex</h3>
+<p><a href="demos/codex/README.html#codex-demo">Демо Codex → Демо Codex</a>. Стартовая игра, описание задачи и команда запуска.</p>
+<p><a name="codex-verify"></a></p>
+<h3 id="проверка-результата">Проверка результата</h3>
+<p><a href="demos/codex/README.html#codex-verify">Терминал → Проверка результата</a>. Как посмотреть изменения, проверить тесты и повторить отмену хода в браузере.</p>
+<p><a name="trace"></a></p>
+<h3 id="трасса-выполнения">Трасса выполнения</h3>
+<p><a href="llm-api.html#trace">Блокнот → Трасса выполнения</a>. Разберём события из того запуска Codex, в котором только что проверили исправление.</p>
+<p><a name="extras"></a></p>
+<h3 id="приложения">Приложения</h3>
+<p><a href="extras/README.html">Приложения</a>. Дополнительные примеры, документация и инструкции по запуску.</p>
+<h2 id="как-устроена-сборка">Как устроена сборка</h2>
+<ul>
+<li>В <code>route.json</code> храним имена и типы переходов, не номера слайдов.</li>
+<li>Исходники ячеек в <code>notebook/</code>; после правок выполните
+<code>python3 tools/build_materials.py</code>. Генератор обновляет <code>.ipynb</code> и указатели
+Slidev. Не правьте сгенерированные файлы вместо исходников.</li>
+<li><a href="slides/README.html">Сборка и ссылки слайдов</a>.</li>
+<li>Для обновления локальных HTML-страниц после экспорта блокнота выполните
+<code>uv run --locked python tools/render_previews.py</code>. Исходные Markdown-файлы не меняются.</li>
+</ul>
+
+</main></body>
+</html>
