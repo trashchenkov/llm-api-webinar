@@ -8,8 +8,8 @@ GigaChat 4 к Codex CLI, чтобы исправить отмену хода в 
 [презентация в браузере](slides/preview/index.html) ([PDF](slides/llm-api-webinar.pdf)) ·
 [практика с Codex](demos/codex/README.md).
 
-Для локального просмотра откройте [страницу материалов в HTML](README.html).
-На GitHub этот README отображается как обычная страница.
+[Открыть материалы в браузере](https://trashchenkov.github.io/llm-api-webinar/) ·
+[локальная HTML-страница](README.html) для скачанной копии.
 
 **Практика начинается с [клонирования и настройки](#quick-start).**
 [Глоссарий](GLOSSARY.md) объясняет термины из примеров.
