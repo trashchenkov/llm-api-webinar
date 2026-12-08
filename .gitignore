@@ -4,15 +4,4 @@
 .ipynb_checkpoints/
 __pycache__/
 *.pyc
-slides/node_modules/
-slides/dist/
 gpt2giga.log
-
-# Local recording previews, not participant handouts.
-README.html
-GLOSSARY.html
-llm-api.html
-/demos/codex/README.html
-/extras/README.html
-/slides/README.html
-/slides/preview/
