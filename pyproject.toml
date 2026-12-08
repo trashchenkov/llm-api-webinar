@@ -1,0 +1,13 @@
+[project]
+name = "llm-api-webinar"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "gigachat==0.2.4",
+    "gpt2giga==0.3.0",
+    "httpx==0.28.1",
+    "jupyterlab==4.6.4",
+    "nbconvert==7.17.1",
+    "openai==2.54.0",
+    "python-dotenv==1.2.3",
+]

@@ -1,0 +1,9 @@
+.env
+.venv/
+.runtime/
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+slides/node_modules/
+slides/dist/
+gpt2giga.log

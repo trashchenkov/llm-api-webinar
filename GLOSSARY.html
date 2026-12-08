@@ -1,0 +1,160 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Глоссарий вебинара об API языковых моделей</title>
+<style>
+:root{color-scheme:light dark;font:17px/1.58 system-ui,sans-serif}
+body{margin:0}main{max-width:900px;margin:auto;padding:28px 22px 80px}
+nav{display:flex;flex-wrap:wrap;gap:10px 24px;margin:0 0 32px}
+h1{line-height:1.16}h2,h3{margin-top:1.7em}a{text-underline-offset:3px}
+pre{overflow:auto;padding:12px 16px;background:#edf2f7;border-radius:6px}
+code{font-size:.9em}table{border-collapse:collapse;display:block;overflow:auto}
+th,td{border:1px solid #8796a0;padding:6px 10px}
+@media(prefers-color-scheme:dark){pre{background:#242c36}}
+</style>
+</head>
+<body><main>
+<nav><a href="README.html">Материалы вебинара</a><a href="llm-api.html#tool-calls">Блокнот: вызовы инструментов</a></nav>
+<h1 id="глоссарий-вебинара-об-api-языковых-моделей">Глоссарий вебинара об API языковых моделей</h1>
+<p>Справочник для чтения блокнота. В первой колонке — название в материалах,
+во второй — английский термин или поле запроса, чтобы найти его в документации.
+Пометка «на вебинаре» означает определение для этих примеров.</p>
+<h2 id="http-и-api">HTTP и API</h2>
+<table>
+<thead>
+<tr>
+  <th>Как называем</th>
+  <th>Оригинал или пример</th>
+  <th>Что это значит здесь</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>API, программный интерфейс</td>
+  <td>application programming interface</td>
+  <td>Правила, по которым одна программа обращается к другой. Здесь программы обмениваются HTTP-запросами и ответами.</td>
+</tr>
+<tr>
+  <td>Контракт API</td>
+  <td>API contract</td>
+  <td>Какие запросы принимает API, что означают их поля, какие ответы и ошибки можно получить. Два API могут выглядеть одинаково в одном примере и различаться в другом.</td>
+</tr>
+<tr>
+  <td>Метод HTTP и URL</td>
+  <td><code>POST https://api.giga.chat/v1/chat/completions</code></td>
+  <td><code>POST</code> — метод HTTP; остальное — URL. <code>api.giga.chat</code> — хост, <code>/v1/chat/completions</code> — путь. Не называем их все «эндпоинтом», если важно различие.</td>
+</tr>
+<tr>
+  <td>Тело запроса</td>
+  <td>request body</td>
+  <td>Данные, переданные в запросе. В примерах — JSON. В коде до отправки можем показать исходный словарь Python; это не само тело HTTP-запроса. Слово <em>payload</em> без уточнения не используем.</td>
+</tr>
+<tr>
+  <td>Сериализация</td>
+  <td>serialization</td>
+  <td>Преобразование структуры данных программы в передаваемое представление, в примерах — в JSON. Обратный шаг называем разбором ответа.</td>
+</tr>
+<tr>
+  <td>SDK, набор средств разработки</td>
+  <td>software development kit</td>
+  <td>В примерах — библиотека, которая формирует запросы и разбирает ответы API. SDK не является самим API.</td>
+</tr>
+<tr>
+  <td>Версия API / поколение модели</td>
+  <td><code>/v1</code>, <code>/v2</code> / GigaChat 4</td>
+  <td>Версия API относится к интерфейсу конкретного сервиса. Поколение модели — к самой модели. Одинаковый путь на разных хостах не гарантирует одинаковое поведение.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ключи-и-токены">Ключи и токены</h2>
+<table>
+<thead>
+<tr>
+  <th>Как называем</th>
+  <th>Оригинал или пример</th>
+  <th>Что это значит здесь</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Ключ авторизации</td>
+  <td><code>GIGACHAT_CREDENTIALS</code></td>
+  <td>В GigaChat API v1/v2 его предъявляют при получении токена доступа; это не токен для запроса генерации.</td>
+</tr>
+<tr>
+  <td>Токен доступа</td>
+  <td>access token, <code>access_token</code></td>
+  <td>Временное значение, полученное через OAuth. В примере с GigaChat API один токен передаём в запросах генерации к v1 и v2.</td>
+</tr>
+<tr>
+  <td>Ключ API AI Studio</td>
+  <td>API key</td>
+  <td>В показанном маршруте передаём его в <code>Authorization: Bearer …</code> без отдельного обмена на токен. Само слово <em>Bearer</em> в заголовке не делает ключ токеном OAuth.</td>
+</tr>
+<tr>
+  <td>Токен текста</td>
+  <td>token</td>
+  <td>Единица, на которую модель разбивает текст при обработке. Не имеет отношения к токену доступа.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="инструменты-и-агент">Инструменты и агент</h2>
+<table>
+<thead>
+<tr>
+  <th>Как называем</th>
+  <th>Оригинал или пример</th>
+  <th>Что это значит здесь</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Инструмент</td>
+  <td>tool</td>
+  <td>Операция, которую приложение объявляет доступной модели: имя, описание и схема аргументов. Пользовательская функция может быть реализацией инструмента.</td>
+</tr>
+<tr>
+  <td>Вызов инструмента</td>
+  <td>tool call; в нативном GigaChat — «вызов функции»</td>
+  <td>В ответе модели это <strong>запрос выполнить</strong> операцию с указанными аргументами, а не свидетельство, что операция выполнена. Поля <code>function_call</code>, <code>tool_calls</code> и другие показываем под исходными именами.</td>
+</tr>
+<tr>
+  <td>Выполнение инструмента / результат выполнения</td>
+  <td>tool execution / tool result</td>
+  <td>Код приложения или агентной среды исполняет операцию. Результат — данные или ошибка, которые клиент может передать модели. Это разные шаги.</td>
+</tr>
+<tr>
+  <td>Цикл вызова инструмента</td>
+  <td>tool-calling loop</td>
+  <td>Модель запрашивает действие, приложение его выполняет и возвращает результат. Если модель запрашивает ещё одно действие, обмен продолжается.</td>
+</tr>
+<tr>
+  <td>Прямое подключение / подключение через шлюз</td>
+  <td>direct / gateway</td>
+  <td>При прямом подключении клиент обращается к API поставщика. В нашей схеме шлюз принимает запрос от клиента в одном формате и переводит его в формат API поставщика. «Прокси» — более общее название промежуточного сервиса; перевод форматов не подразумевается сам по себе.</td>
+</tr>
+<tr>
+  <td>Среда выполнения агента</td>
+  <td>harness; формулировка вебинара</td>
+  <td>Программа, которая связывает модель с инструментами, ведёт их обмен и исполняет доступные действия. В демонстрации Codex CLI читает и правит файлы, а модель запрашивает эти действия. Не называем модель «Codex», если она работает в AI Studio, а CLI выступает клиентом.</td>
+</tr>
+<tr>
+  <td>Трасса выполнения</td>
+  <td>trace</td>
+  <td>Запись связанных шагов одного запуска, например запрос инструмента, исполнение и результат. «Журнал» — общее название записи событий; по одному сообщению журнала не всегда можно восстановить весь обмен.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="источники-технических-различий">Источники технических различий</h2>
+<ul>
+<li><a href="https://developers.sber.ru/docs/ru/gigachat/api/reference/rest/gigachat-api">GigaChat API: авторизация</a>.</li>
+<li><a href="https://developers.sber.ru/docs/ru/gigachat/models/gigachat-3-ultra">GigaChat: примеры v1 и v2 на одной модели</a>.</li>
+<li><a href="https://developers.openai.com/api/docs/guides/function-calling">OpenAI: цикл вызова инструмента</a>.</li>
+<li><a href="https://aistudio.giga.chat/docs/api">AI Studio: справка API</a> и
+<a href="https://github.com/trashchenkov/gigachat-skills/blob/main/verification/LIVE_TESTS.md">результаты прежней проверки интеграций</a>.</li>
+</ul>
+
+</main></body>
+</html>

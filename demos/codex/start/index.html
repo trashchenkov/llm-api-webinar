@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<title>Склад · мини-сокобан</title>
+<style>
+  body { max-width: 36rem; padding: 2rem; margin: auto; color: #1c2333; font: 17px system-ui; }
+  #board { display:grid; grid-template-columns:repeat(7,2.7rem); gap:4px; }
+  .tile { display:grid; place-items:center; height:2.7rem; border-radius:.4rem; background:#eef2f9; }
+  .wall { background:#273150; }.target { background:#b9ebcf; }
+  #status { min-height:1.5em; } button { padding:.45em .9em; }
+</style>
+<h1>Склад</h1><p>Стрелками передвиньте ящик на зелёную клетку.</p>
+<div id="board" aria-label="Игровое поле"></div>
+<p>Ходы: <strong id="moves"></strong></p>
+<p id="status" role="status"></p>
+<button id="reset" type="button">Заново</button>
+<script src="game.js"></script>
+</html>

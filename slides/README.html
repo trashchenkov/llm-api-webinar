@@ -1,0 +1,61 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Слайды и указатели</title>
+<style>
+:root{color-scheme:light dark;font:17px/1.58 system-ui,sans-serif}
+body{margin:0}main{max-width:900px;margin:auto;padding:28px 22px 80px}
+nav{display:flex;flex-wrap:wrap;gap:10px 24px;margin:0 0 32px}
+h1{line-height:1.16}h2,h3{margin-top:1.7em}a{text-underline-offset:3px}
+pre{overflow:auto;padding:12px 16px;background:#edf2f7;border-radius:6px}
+code{font-size:.9em}table{border-collapse:collapse;display:block;overflow:auto}
+th,td{border:1px solid #8796a0;padding:6px 10px}
+@media(prefers-color-scheme:dark){pre{background:#242c36}}
+</style>
+</head>
+<body><main>
+<nav><a href="../README.html">Материалы вебинара</a><a href="../llm-api.html#tool-calls">Блокнот: вызовы инструментов</a></nav>
+<h1 id="слайды-и-указатели">Слайды и указатели</h1>
+<ul>
+<li><a href="preview/index.html">Презентация в браузере</a> — под каждым слайдом есть ссылка прямо на раздел блокнота или инструкции.</li>
+<li><a href="llm-api-webinar.pdf">PDF</a> — просмотр без среды разработки.</li>
+<li><a href="../README.html">Разделы вебинара</a> — блокнот, упражнения и команды из презентации.</li>
+</ul>
+<p>Например, со слайда об авторизации можно перейти сразу в
+<a href="../llm-api.html#oauth">раздел OAuth</a>.</p>
+<h2 id="сборка-презентации-из-исходников">Сборка презентации из исходников</h2>
+<p>Если вы хотите изменить слайды, откройте <code>slides.md</code>. Поле <code>material</code>
+указывает на раздел в <a href="../route.json">карте ссылок</a>.</p>
+<p>Из папки <code>slides/</code>:</p>
+<pre><code class="language-bash">pnpm install --frozen-lockfile
+pnpm run dev
+pnpm run export
+</code></pre>
+<p>После экспорта и обновления HTML блокнота из корня:</p>
+<pre><code class="language-bash">python3 tools/build_materials.py
+uv run --locked python tools/render_previews.py
+python3 tools/render_local_deck.py
+</code></pre>
+<p>Последней команде нужны PyMuPDF и Pillow для преобразования PDF в изображения. Она обновляет
+картинки слайдов и ссылки локального просмотра. Слушателю установка не нужна.</p>
+<h2 id="экспорт-для-публикации">Экспорт для публикации</h2>
+<p>После появления адресов в терминале задаём две переменные: <code>VITE_MATERIALS_URL</code>
+— общая страница материалов для QR, <code>VITE_PUBLIC_MATERIALS_BASE_URL</code> — корень,
+по которому доступны <strong>готовые HTML-файлы</strong> блокнота и инструкций. Это может
+быть один сайт. Ссылка на исходный файл в GitHub не заменяет адрес готового HTML.</p>
+<p>Из корня:</p>
+<pre><code class="language-bash">export VITE_MATERIALS_URL VITE_PUBLIC_MATERIALS_BASE_URL
+VITE_MATERIALS_QR=&quot;$(python3 tools/materials_qr.py &quot;$VITE_MATERIALS_URL&quot;)&quot;
+export VITE_MATERIALS_QR
+(cd slides &amp;&amp; pnpm run export)
+</code></pre>
+<p>Генератор QR использует <code>segno</code>. Без отдельной установки библиотеки его можно
+вызвать через <code>uvx --with segno python tools/materials_qr.py &quot;$VITE_MATERIALS_URL&quot;</code>.</p>
+<p>QR для материалов виден на титуле и финальном слайде; метки остальных слайдов
+в PDF ведут прямо к соответствующим разделам. При экспорте без публичных адресов QR-код не создаётся, а метки материалов
+остаются обычным текстом.</p>
+
+</main></body>
+</html>
