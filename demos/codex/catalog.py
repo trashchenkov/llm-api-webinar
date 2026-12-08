@@ -1,7 +1,7 @@
-"""Emit the tested direct-tool metadata for the LiteLLM GigaChat alias.
+"""Создать запись модели GigaChat для учебного профиля Codex CLI 0.172.0.
 
-Run with Codex CLI 0.172.0. This reads the installed bundled catalog; it does
-not call an API, read keys or change any configuration files.
+Скрипт читает встроенный каталог установленного Codex и печатает JSON.
+Он не обращается к модели и не читает ключи API.
 """
 
 import json
@@ -17,7 +17,7 @@ def main() -> None:
     models = catalog["models"]
     template = next((m for m in models if m["slug"] == "gpt-6.2-sol"), None)
     if template is None:
-        raise SystemExit("The tested Codex catalog template was not found.")
+        raise SystemExit("В каталоге Codex нет шаблона gpt-6.2-sol. Проверьте версию CLI: стенд рассчитан на 0.172.0.")
     entry = {
         **template,
         "slug": ALIAS,

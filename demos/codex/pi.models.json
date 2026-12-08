@@ -1,0 +1,18 @@
+{
+  "providers": {
+    "gigachat-studio": {
+      "api": "openai-completions",
+      "apiKey": "$OPENAI_API_KEY",
+      "baseUrl": "https://api.aistudio.giga.chat/v1",
+      "models": [
+        {
+          "id": "GigaChat-4-708B-A41B",
+          "name": "GigaChat 4 708B",
+          "reasoning": false,
+          "contextWindow": 32000,
+          "maxTokens": 2048
+        }
+      ]
+    }
+  }
+}

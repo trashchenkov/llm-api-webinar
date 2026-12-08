@@ -1,34 +1,138 @@
-# Codex CLI · отмена хода в Sokoban
+# Практика: Pi пишет тест, Codex добавляет Undo
 
-[К материалам вебинара](../../README.md). LiteLLM запускается локально и
-переводит запросы Responses в Chat Completions. Модель отвечает в AI Studio;
-файлы читает и меняет Codex на вашем компьютере.
+[К материалам занятия](../../README.md)
+
+В мини-Sokoban уже можно двигать ящик и выигрывать, но ещё нельзя отменять
+ходы. Добавим Ctrl+Z и Cmd+Z. Pi сначала напишет тест на отмену победного
+хода, затем Codex реализует нужное поведение. Оба агента используют
+GigaChat 4 708B в AI Studio.
+
+Здесь хорошо видно устройство агента: модель выбирает действие, программа
+читает или меняет файл, результат возвращается модели. В конце проверим
+результат обычным тестом и в браузере.
+
+## Подготовка
+
+Нужны ключ AI Studio в `.env`, окружение Python из [быстрого старта](../../README.md#быстрый-старт),
+Git, Node.js, npm и Docker. Команды ниже рассчитаны на **Bash** в macOS/Linux
+или WSL. Для одного блокнота Node.js и Docker не требуются.
+
+В исходном стенде использовались **Node.js 22.19+**, **Pi 1.7.0**,
+**Codex CLI 0.172.0** и **LiteLLM 1.111.1**. Эти версии сохранены в командах.
+Если Codex ещё не установлен, для учебного окружения:
+
+```bash
+npm install -g @openai/codex@0.172.0
+```
+
+Проверьте программы. Первый вызов `npx` скачает Pi в кэш npm, поэтому
+выполните его до занятия:
+
+```bash
+node --version
+npx --yes --package @earendil-works/pi-coding-agent@1.7.0 pi --version
+codex --version
+```
+
+Создайте рабочую копию игры из корня материалов. Все изменения агентов
+будут происходить в этой временной папке:
+
+```bash
+DEMO="$PWD/demos/codex"
+CASE_DIR="$(mktemp -d)"
+cp "$DEMO/start/game.js" "$DEMO/start/index.html" "$DEMO/start/browser-harness.cjs" "$CASE_DIR/"
+cd "$CASE_DIR"
+
+git init -q
+git add -- game.js index.html browser-harness.cjs
+git -c user.name=Demo -c user.email=demo@example.invalid \
+  -c commit.gpgsign=false commit -qm 'Стартовая игра'
+```
+
+Откройте `index.html` из рабочей папки в браузере. Три нажатия вправо дают
+победу, Ctrl+Z пока ничего не делает. После добавления Undo он должен
+вернуть состояние после второго хода.
+
+Оставьте этот терминал открытым: переменные `DEMO` и `CASE_DIR`
+понадобятся в следующих командах.
+
+<a name="pi-test"></a>
+
+## 1. Тест в Pi
+
+Pi отправляет Chat Completions прямо в AI Studio. В [настройках](pi.models.json)
+видны адрес сервиса, модель и ссылка на переменную с ключом.
+Создадим отдельную папку настроек Pi:
+
+```bash
+PI_CONFIG="$(mktemp -d)"
+cp "$DEMO/pi.models.json" "$PI_CONFIG/models.json"
+AI_STUDIO_KEY="$(uv run --locked --project "$DEMO/../.." python -c '
+import sys
+from dotenv import dotenv_values
+print(dotenv_values(sys.argv[1], interpolate=False).get("OPENAI_API_KEY") or "")
+' "$DEMO/../../.env")"
+: "${AI_STUDIO_KEY:?Добавьте ключ AI Studio в OPENAI_API_KEY файла .env}"
+```
+
+В [задании](undo-test-prompt.txt) просим проверить конкретное поведение:
+два хода вправо, снимок состояния, победный ход, Ctrl+Z, сравнение со снимком.
+`browser-harness.cjs` позволяет выполнить этот сценарий в Node.js:
+он запускает настоящий обработчик клавиатуры игры с небольшой заменой DOM.
+
+На этом шаге Pi доступны чтение файлов упражнения и запись только
+`undo.test.cjs`. Это ограничение задано [расширением](pi-test-only.ts).
+
+```bash
+PI_TRACE="$(mktemp)"
+OPENAI_API_KEY="$AI_STUDIO_KEY" npm_config_ignore_scripts=true \
+  npx --yes --package @earendil-works/pi-coding-agent@1.7.0 pi \
+  --agent-dir "$PI_CONFIG" -p --mode json --no-session \
+  --no-mcp --no-extensions --no-skills --no-context-files --tools read,write \
+  --extension "$DEMO/pi-test-only.ts" \
+  --provider gigachat-studio --model GigaChat-4-708B-A41B \
+  -- "$(cat "$DEMO/undo-test-prompt.txt")" > "$PI_TRACE"
+unset AI_STUDIO_KEY
+```
+
+Откройте созданный тест, затем запустите его:
+
+```bash
+git status --short
+git diff HEAD --exit-code -- game.js index.html browser-harness.cjs
+node --test --test-reporter=tap undo.test.cjs
+```
+
+Сейчас ожидаем падение на сравнении состояний после Ctrl+Z.
+Ошибка синтаксиса или импорта означает, что сначала нужно поправить тест.
+
+Сохраните падающий тест в Git. На следующем шаге его содержание останется
+тем же — меняться будет игра:
+
+```bash
+git add -- undo.test.cjs
+git -c user.name=Demo -c user.email=demo@example.invalid \
+  -c commit.gpgsign=false commit -qm 'Тест на отмену хода'
+TEST_COMMIT="$(git rev-parse HEAD)"
+```
 
 <a name="codex-setup"></a>
 
-## Подключение Codex
+## 2. Подключение Codex
 
-Пример проверен на чистой копии игры через Codex CLI 0.172.0 и LiteLLM 1.111.1
-с GigaChat 4 708B в AI Studio. Перед запуском проверьте, что Docker работает и
-[Codex CLI установлен](../../README.md#quick-start).
+Codex использует Responses API. В нашем стенде LiteLLM принимает Responses
+и преобразует его в Chat Completions для AI Studio.
 
-Для шлюза придумайте отдельный временный ключ. Он нужен только для связи
-между Codex и LiteLLM. Не используйте в этой роли ключ AI Studio.
-
-**Терминал 1: LiteLLM.** Запишите ключ AI Studio в `.env` в корне
-репозитория по [быстрому старту](../../README.md#quick-start). Откройте
-папку `demos/codex/`: команда прочитает ключ AI Studio из файла сама,
-а ввести попросит только временный ключ шлюза. Не включайте `set -x`.
+В **новом терминале** перейдите в `demos/codex` внутри материалов и запустите
+шлюз. Ключ AI Studio читается из `.env`. Для обращения к локальному шлюзу
+задайте отдельный временный пароль:
 
 ```bash
 OPENAI_API_KEY="$(uv run --locked --project ../.. python -c '
 from dotenv import dotenv_values
-key = dotenv_values("../../.env", interpolate=False).get("OPENAI_API_KEY")
-if not key:
-    raise SystemExit("Добавьте ключ AI Studio в OPENAI_API_KEY файла .env в корне.")
-print(key)
+print(dotenv_values("../../.env", interpolate=False).get("OPENAI_API_KEY") or "")
 ')"
-: "${OPENAI_API_KEY:?В .env нужен ключ AI Studio}"
+: "${OPENAI_API_KEY:?Добавьте ключ AI Studio в OPENAI_API_KEY файла .env}"
 printf 'Введите временный ключ шлюза: '
 IFS= read -r -s LITELLM_MASTER_KEY
 printf '\n'
@@ -46,11 +150,8 @@ printf '\n'
     '
 ```
 
-Оставьте этот терминал открытым: в нём работает шлюз.
-
-**Терминал 2: Codex.** Откройте ту же папку `demos/codex/` и введите
-**тот же временный ключ шлюза**. Ключ AI Studio сюда вводить не нужно.
-Команды ниже создают отдельный `CODEX_HOME` и не меняют ваш обычный профиль.
+Оставьте этот терминал работать. Вернитесь в первый терминал с игрой
+и введите тот же пароль. Команды создадут отдельный профиль Codex:
 
 ```bash
 printf 'Повторите временный ключ шлюза: '
@@ -59,7 +160,6 @@ printf '\n'
 : "${LITELLM_CLIENT_KEY:?Введите ключ шлюза}"
 export LITELLM_CLIENT_KEY
 
-DEMO="$PWD"
 DEMO_CODEX_HOME="$(mktemp -d)"
 uv run --locked --project "$DEMO/../.." python "$DEMO/catalog.py" \
   > "$DEMO_CODEX_HOME/catalog.json"
@@ -67,83 +167,92 @@ sed "s|__CATALOG__|$DEMO_CODEX_HOME/catalog.json|" \
   "$DEMO/codex.config.toml" > "$DEMO_CODEX_HOME/config.toml"
 ```
 
-В [настройках LiteLLM](litellm.yaml) видно, куда шлюз отправляет запрос.
-В [настройках Codex](codex.config.toml) — адрес шлюза и
-`wire_api = "responses"`. Codex работает в песочнице `workspace-write`.
-После настройки [откройте команды запуска Codex в копии игры](#codex-demo).
+В [конфигурации Codex](codex.config.toml) адрес `127.0.0.1:4000` ведёт
+в LiteLLM, а в [конфигурации LiteLLM](litellm.yaml) указан адрес AI Studio.
+`catalog.py` добавляет учебное имя модели в каталог установленного Codex;
+его поля зависят от версии CLI.
 
 <a name="codex-demo"></a>
 
-## Демо Codex
+## 3. Codex добавляет отмену хода
 
-Из того же терминала сделайте одноразовую копию игры. Git нужен для видимого
-и проверяемого diff; временный коммит никуда не отправляется.
-
-```bash
-DEMO="${DEMO:-$PWD}"   # если переменная еще не задана, находимся в demos/codex/
-CASE_DIR="$(mktemp -d)"
-cp "$DEMO/start/"* "$CASE_DIR/"
-cd "$CASE_DIR"
-git init -q
-git add -- index.html game.js game.test.cjs
-git -c user.name=Demo -c user.email=demo@example.invalid \
-  -c commit.gpgsign=false commit -qm 'Стартовая версия игры'
-```
-
-Откройте `index.html` из копии. Три раза нажмите стрелку вправо, чтобы
-довести ящик до цели. Нажмите **Ctrl+Z**: ящик и надпись «Победа!»
-останутся на месте. Один из автоматических тестов повторяет эти действия
-и проверяет, что после отмены ящик вернулся на предыдущую клетку и
-надпись исчезла.
-
-Запустите шесть заранее написанных тестов: два из `game.test.cjs`
-рядом с игрой и четыре из `verify_offline.cjs` вне рабочей папки агента.
-В исходной игре проходит только проверка обычного хода. Остальные пять
-проверяют отмену и пока не проходят.
-
-```bash
-CASE_DIR="$PWD" node --test --test-reporter=tap game.test.cjs "$DEMO/verify_offline.cjs"
-```
-
-После подготовки профиля запустите из **той же** копии игры. `--json`
-выводит события Codex по одному на строку. `tee` сохраняет их во
-временный файл вне папки игры, а `trace.py` показывает в терминале
-сводку команд, правок и тестов. В блокноте будем разбирать события из
-этого же запуска.
+Передаём агенту [задание](undo-fix-prompt.txt): прочитать тест, изменить
+`game.js`, выполнить тест и сообщить результат. Журнал JSONL сохраняется
+в `$TRACE`, а `trace.py` показывает короткую сводку действий:
 
 ```bash
 TRACE="$(mktemp)"
 set -o pipefail
 CODEX_HOME="$DEMO_CODEX_HOME" codex exec --sandbox workspace-write --ephemeral --json -- \
-  'Добавь в Sokoban отмену хода по Ctrl+Z и Cmd+Z. Восстанавливай игрока, ящик, счётчик и состояние победы. Заблокированное движение не должно попадать в историю; сброс игры очищает историю. Измени только game.js. Тесты не меняй. Запусти node --test --test-reporter=tap game.test.cjs после правки.' \
+  "$(cat "$DEMO/undo-fix-prompt.txt")" \
   | tee "$TRACE" \
   | uv run --locked --project "$DEMO/../.." python -u "$DEMO/trace.py"
 ```
 
-Если запрос прервётся, терминал покажет ошибку. Например, HTTP 429
-означает ограничение частоты запросов. Это ещё не результат задачи:
-посмотрите состояние файлов и тестов, прежде чем запускать снова.
+Во время работы обращайте внимание на чтение файлов, правку кода
+и запуск теста. Если запрос прервался, сначала посмотрите, что агент
+уже успел изменить.
 
 <a name="codex-verify"></a>
 
-## Проверка результата
+## 4. Проверка результата
 
-Сами смотрим изменения, запускаем оба набора тестов и проверяем отмену в игре:
+Сравните игру с коммитом, где сохранён тест, и запустите этот тест сами:
 
 ```bash
-git diff --stat
-git diff -- game.js
-git diff --exit-code -- index.html game.test.cjs
-CASE_DIR="$PWD" node --test --test-reporter=tap game.test.cjs "$DEMO/verify_offline.cjs"
+git status --short
+git diff "$TEST_COMMIT" --exit-code -- undo.test.cjs index.html browser-harness.cjs
+git diff "$TEST_COMMIT" -- game.js
+node --test --test-reporter=tap undo.test.cjs
 ```
 
-Успешный результат тестов: `# tests 6`, `# pass 6`, `# fail 0`.
-Откройте `index.html` из папки копии как обычный файл в браузере
-(или обновите уже открытую вкладку). Локальный веб-сервер не нужен.
-Сдвиньте ящик и нажмите **Ctrl+Z** или **Command+Z**: положение игрока
-и ящика, счётчик и состояние победы должны вернуться к предыдущему ходу.
+Обновите страницу игры и проверьте три сценария:
 
-Покажите события **своего запуска** в разделе «Трасса выполнения»
-[блокнота](../../llm-api.ipynb). Чтобы узнать путь к журналу,
-выполните `printf '%s\n' "$TRACE"` в терминале, где запускали Codex.
-В журнал могут попасть локальные пути и вывод команд. Оставьте его на компьютере.
+1. **Отмена после победы.** Трижды вправо, затем Ctrl+Z. Ящик сходит с цели,
+   счётчик становится равен двум, надпись «Победа!» исчезает. На macOS
+   повторите с Cmd+Z.
+2. **Попытка пройти в стену.** Начните заново, нажмите вправо, вниз,
+   затем Ctrl+Z. Игрок должен вернуться на старт, счётчик — на ноль.
+3. **Сброс игры.** Сделайте ход, нажмите «Заново», затем Ctrl+Z.
+   Игра должна остаться в начальном состоянии.
+
+В разделе «Трасса выполнения» [блокнота](../../llm-api.ipynb) можно разобрать
+полный журнал из `$TRACE`. Сопоставьте события с тем, что видели в терминале.
+
+<a id="offline-demo"></a>
+
+## Если сеть или модель подвели
+
+В папке [solutions](solutions/) есть подготовленные тест и реализация Undo.
+С ними можно показать тот же переход от падающего теста к работающей игре
+без обращений к модели. Это **готовое решение**, а не запись запуска агента.
+
+В первом терминале создайте ещё одну копию игры, чтобы сохранить результат
+живой попытки:
+
+```bash
+OFFLINE_CASE="$(mktemp -d)"
+cp "$DEMO/start/"* "$OFFLINE_CASE/"
+cp "$DEMO/solutions/undo.test.cjs" "$OFFLINE_CASE/"
+cd "$OFFLINE_CASE"
+node --test --test-reporter=tap undo.test.cjs
+```
+
+Тест должен упасть: в исходной игре нет Undo. Теперь скопируйте готовую
+реализацию и повторите **тот же тест**:
+
+```bash
+cp "$DEMO/solutions/game.js" game.js
+node --test --test-reporter=tap undo.test.cjs
+```
+
+Второй запуск должен пройти. Откройте `index.html` и повторите отмену
+победного хода. Дополнительные проверки Cmd+Z, стены и сброса:
+
+```bash
+cp "$DEMO/solutions/undo-edge.test.cjs" .
+node --test --test-reporter=tap undo.test.cjs undo-edge.test.cjs
+```
+
+Если переходите сразу к резервному показу, сначала задайте `DEMO` абсолютным
+путём к `demos/codex` в распакованных материалах.

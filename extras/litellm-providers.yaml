@@ -1,0 +1,17 @@
+model_list:
+  - model_name: gigachat-ai-studio
+    litellm_params:
+      model: openai/GigaChat-4-708B-A41B
+      api_base: https://api.aistudio.giga.chat/v1
+      api_key: os.environ/OPENAI_API_KEY
+  - model_name: gigachat-cloudru
+    litellm_params:
+      model: os.environ/CLOUDRU_LITELLM_MODEL
+      api_base: https://foundation-models.api.cloud.ru/v1
+      api_key: os.environ/CLOUDRU_API_KEY
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+
+litellm_settings:
+  turn_off_message_logging: true

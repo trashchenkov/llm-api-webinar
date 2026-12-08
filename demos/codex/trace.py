@@ -5,10 +5,12 @@ import re
 import sys
 from pathlib import Path
 
-FILES = ("game.js", "game.test.cjs", "index.html")
+FILES = ("game.js", "undo.test.cjs", "browser-harness.cjs", "index.html")
 
 
 def describe(event):
+    if not isinstance(event, dict):
+        return None
     kind = event.get("type")
     if kind == "turn.started":
         return "Codex начал работу."
@@ -22,7 +24,7 @@ def describe(event):
         return "Codex не завершил работу. Проверьте локальный журнал."
     if kind != "item.completed":
         return None
-    item = event["item"]
+    item = event.get("item") or {}
     label = item.get("type")
     item_id = item.get("id", "")
     prefix = f"{item_id} · " if re.fullmatch(r"item_\d+", item_id) else ""
@@ -52,7 +54,13 @@ def describe(event):
 def main():
     for line in sys.stdin:
         if line.strip():
-            description = describe(json.loads(line))
+            try:
+                event = json.loads(line)
+            except json.JSONDecodeError:
+                print("Пропущена строка вне формата JSON. Полная запись осталась в журнале.",
+                      file=sys.stderr)
+                continue
+            description = describe(event)
             if description:
                 print(description, flush=True)
 
