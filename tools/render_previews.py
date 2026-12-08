@@ -3,12 +3,13 @@ from html import escape, unescape
 import os
 from pathlib import Path
 import re
-from urllib.parse import unquote, urlsplit, urlunsplit
+from urllib.parse import quote, unquote, urlsplit, urlunsplit
 
 import mistune
 
 
 ROOT = Path(__file__).resolve().parents[1]
+PAGES = urlsplit("https://trashchenkov.github.io/llm-api-webinar/")
 MIRRORS = {
     ROOT / name for name in (
         "README.md", "GLOSSARY.md",
@@ -47,12 +48,19 @@ class Renderer(mistune.HTMLRenderer):
 def rewrite_links(text, source):
     def replace(match):
         link = urlsplit(unescape(match[1]))
-        if not link.path or link.path.startswith("/") or link.scheme or link.netloc:
-            return match[0]
-        path = source.parent / unquote(link.path)
-        if path.resolve() not in MIRRORS:
-            return match[0]
-        new = urlunsplit(("", "", link.path[:-3] + ".html", link.query, link.fragment))
+        if (link.scheme, link.netloc) == (PAGES.scheme, PAGES.netloc) and link.path.startswith(PAGES.path):
+            target = (ROOT / unquote(link.path[len(PAGES.path):])).resolve()
+            if not target.is_relative_to(ROOT) or not target.is_file():
+                return match[0]
+            relative = quote(Path(os.path.relpath(target, source.parent)).as_posix())
+        else:
+            if not link.path or link.path.startswith("/") or link.scheme or link.netloc:
+                return match[0]
+            path = source.parent / unquote(link.path)
+            if path.resolve() not in MIRRORS:
+                return match[0]
+            relative = link.path[:-3] + ".html"
+        new = urlunsplit(("", "", relative, link.query, link.fragment))
         return f'href="{escape(new, quote=True)}"'
 
     return HREF.sub(replace, text)

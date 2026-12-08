@@ -7802,7 +7802,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="API-%D1%8F%D0%B7%D1%8B%D0%BA%D0%BE%D0%B2%D1%8B%D1%85-%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D0%B5%D0%B9:-%D0%BE%D1%82-HTTP-%D0%B7%D0%B0%D0%BF%D1%80%D0%BE%D1%81%D0%B0-%D0%B4%D0%BE-Codex-CLI">API языковых моделей: от HTTP-запроса до Codex CLI<a class="anchor-link" href="#API-%D1%8F%D0%B7%D1%8B%D0%BA%D0%BE%D0%B2%D1%8B%D1%85-%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D0%B5%D0%B9:-%D0%BE%D1%82-HTTP-%D0%B7%D0%B0%D0%BF%D1%80%D0%BE%D1%81%D0%B0-%D0%B4%D0%BE-Codex-CLI">¶</a></h1><p><a href="README.html">Материалы и указатели</a> · <a href="slides/preview/index.html">Презентация</a> · <a href="slides/llm-api-webinar.pdf">PDF</a> · <a href="demos/codex/README.html">Демо Codex</a> · <a href="GLOSSARY.html">Глоссарий</a></p>
+<h1 id="API-%D1%8F%D0%B7%D1%8B%D0%BA%D0%BE%D0%B2%D1%8B%D1%85-%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D0%B5%D0%B9:-%D0%BE%D1%82-HTTP-%D0%B7%D0%B0%D0%BF%D1%80%D0%BE%D1%81%D0%B0-%D0%B4%D0%BE-Codex-CLI">API языковых моделей: от HTTP-запроса до Codex CLI<a class="anchor-link" href="#API-%D1%8F%D0%B7%D1%8B%D0%BA%D0%BE%D0%B2%D1%8B%D1%85-%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D0%B5%D0%B9:-%D0%BE%D1%82-HTTP-%D0%B7%D0%B0%D0%BF%D1%80%D0%BE%D1%81%D0%B0-%D0%B4%D0%BE-Codex-CLI">¶</a></h1><p><a href="README.html">Материалы вебинара</a> · <a href="slides/preview/index.html">Презентация</a> · <a href="slides/llm-api-webinar.pdf">PDF</a> · <a href="demos/codex/README.html">Демо Codex</a> · <a href="GLOSSARY.html">Глоссарий</a></p>
 <p><strong>Маршрут:</strong> <a href="README.html#quick-start">Быстрый старт</a> → <a href="#oauth">OAuth</a> →
 <a href="#api-text">Текстовые запросы</a> → <a href="#python-sdk">Python SDK</a> →
 <a href="#tool-calls">Вызовы инструментов</a> → <a href="#gateways">Шлюзы</a> →
@@ -7810,9 +7810,8 @@ a.anchor-link {
 <a href="#extras">Приложения</a>.</p>
 <p>В блокноте разберём, как клиент общается с моделью по HTTP. Затем подключим
 GigaChat к Codex CLI и проверим, что агент смог исправить игру.</p>
-<p>Если хотите увидеть исходную ошибку заранее, откройте файл
-<a href="demos/codex/start/index.html"><code>demos/codex/start/index.html</code></a> из скачанной папки
-в браузере. Сдвиньте ящик и нажмите <strong>Ctrl+Z</strong>: отмена ещё не работает.
+<p>Если хотите увидеть исходную ошибку заранее, <a href="demos/codex/start/index.html">откройте игру в браузере</a>
+или запустите файл <code>demos/codex/start/index.html</code> из скачанной папки. Сдвиньте ящик и нажмите <strong>Ctrl+Z</strong>: отмена ещё не работает.
 Для запуска блокнота этот шаг необязателен.</p>
 <h3 id="%D0%9A%D0%B0%D0%BA-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B0%D1%82%D1%8C-%D1%81-%D0%B1%D0%BB%D0%BE%D0%BA%D0%BD%D0%BE%D1%82%D0%BE%D0%BC">Как работать с блокнотом<a class="anchor-link" href="#%D0%9A%D0%B0%D0%BA-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B0%D1%82%D1%8C-%D1%81-%D0%B1%D0%BB%D0%BE%D0%BA%D0%BD%D0%BE%D1%82%D0%BE%D0%BC">¶</a></h3><ol>
 <li>Начните с <a href="README.html#quick-start">быстрого старта</a>: там подготовка

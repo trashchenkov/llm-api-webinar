@@ -41,4 +41,4 @@ uv run --locked gpt2giga --env-path "$PWD/.env"
   [лимиты и ошибки](https://aistudio.giga.chat/docs/api/errors.md).
 - [Подключение агентских клиентов, в том числе Pi](https://github.com/trashchenkov/gigachat-skills/tree/main/gigachat-harnesses).
 
-[К указателям вебинара](../README.md).
+[К материалам вебинара](../README.md).

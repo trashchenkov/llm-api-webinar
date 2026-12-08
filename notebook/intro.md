@@ -1,6 +1,6 @@
 # API языковых моделей: от HTTP-запроса до Codex CLI
 
-[Материалы и указатели](README.md) · [Презентация](slides/preview/index.html) · [PDF](slides/llm-api-webinar.pdf) · [Демо Codex](demos/codex/README.md) · [Глоссарий](GLOSSARY.md)
+[Материалы вебинара](README.md) · [Презентация](https://trashchenkov.github.io/llm-api-webinar/slides/preview/index.html) · [PDF](slides/llm-api-webinar.pdf) · [Демо Codex](demos/codex/README.md) · [Глоссарий](GLOSSARY.md)
 
 **Маршрут:** [Быстрый старт](README.md#quick-start) → [OAuth](#oauth) →
 [Текстовые запросы](#api-text) → [Python SDK](#python-sdk) →
@@ -11,9 +11,8 @@
 В блокноте разберём, как клиент общается с моделью по HTTP. Затем подключим
 GigaChat к Codex CLI и проверим, что агент смог исправить игру.
 
-Если хотите увидеть исходную ошибку заранее, откройте файл
-[`demos/codex/start/index.html`](demos/codex/start/index.html) из скачанной папки
-в браузере. Сдвиньте ящик и нажмите **Ctrl+Z**: отмена ещё не работает.
+Если хотите увидеть исходную ошибку заранее, [откройте игру в браузере](https://trashchenkov.github.io/llm-api-webinar/demos/codex/start/index.html)
+или запустите файл `demos/codex/start/index.html` из скачанной папки. Сдвиньте ящик и нажмите **Ctrl+Z**: отмена ещё не работает.
 Для запуска блокнота этот шаг необязателен.
 
 ### Как работать с блокнотом

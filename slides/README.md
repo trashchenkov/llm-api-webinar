@@ -1,11 +1,11 @@
-# Слайды и указатели
+# Слайды вебинара
 
-- [Презентация в браузере](preview/index.html) — под каждым слайдом есть ссылка прямо на раздел блокнота или инструкции.
-- [PDF](llm-api-webinar.pdf) — просмотр без среды разработки.
-- [Разделы вебинара](../README.html) — блокнот, упражнения и команды из презентации.
+- [Презентация в браузере](https://trashchenkov.github.io/llm-api-webinar/slides/preview/index.html) — под каждым слайдом есть ссылка прямо на раздел блокнота или инструкции.
+- [PDF](https://trashchenkov.github.io/llm-api-webinar/slides/llm-api-webinar.pdf) — просмотр без среды разработки.
+- [Разделы вебинара](https://trashchenkov.github.io/llm-api-webinar/README.html) — блокнот, упражнения и команды из презентации.
 
 Например, со слайда об авторизации можно перейти сразу в
-[раздел OAuth](../llm-api.html#oauth).
+[раздел OAuth](https://trashchenkov.github.io/llm-api-webinar/llm-api.html#oauth).
 
 ## Сборка презентации из исходников
 
