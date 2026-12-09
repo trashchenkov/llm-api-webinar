@@ -124,42 +124,31 @@ Codex использует Responses API. В нашем стенде LiteLLM п�
 и преобразует его в Chat Completions для AI Studio.
 
 В **новом терминале** перейдите в `demos/codex` внутри материалов и запустите
-шлюз. Ключ AI Studio читается из `.env`. Для обращения к локальному шлюзу
-задайте отдельный временный пароль:
+шлюз. Ключ AI Studio читается из `.env`. Отдельный пароль не нужен:
+шлюз слушает только на этом компьютере. Вставьте блок целиком:
 
 ```bash
-OPENAI_API_KEY="$(uv run --locked --project ../.. python -c '
+(
+  set -eu
+  OPENAI_API_KEY="$(uv run --locked --project ../.. python -c '
 from dotenv import dotenv_values
 print(dotenv_values("../../.env", interpolate=False).get("OPENAI_API_KEY") or "")
 ')"
-: "${OPENAI_API_KEY:?Добавьте ключ AI Studio в OPENAI_API_KEY файла .env}"
-printf 'Введите временный ключ шлюза: '
-IFS= read -r -s LITELLM_MASTER_KEY
-printf '\n'
-: "${LITELLM_MASTER_KEY:?Введите ключ шлюза}"
-{
-  printf '%s\n' "$OPENAI_API_KEY" "$LITELLM_MASTER_KEY"
-} | docker run -i --rm -p 127.0.0.1:4000:4000 \
+  : "${OPENAI_API_KEY:?Добавьте ключ AI Studio в OPENAI_API_KEY файла .env}"
+  export OPENAI_API_KEY
+  docker run --rm -p 127.0.0.1:4000:4000 \
+    --env OPENAI_API_KEY \
+    --env LITELLM_DANGEROUSLY_PERMIT_WEAK_OR_UNSET_MASTER_KEY=true \
+    --env LITELLM_CORS_ORIGINS=http://127.0.0.1:4000 \
     --mount "type=bind,src=$PWD/litellm.yaml,dst=/tmp/litellm.yaml,readonly" \
-    --entrypoint /bin/sh ghcr.io/berriai/litellm:v1.111.1 -c '
-      set -eu
-      IFS= read -r OPENAI_API_KEY
-      IFS= read -r LITELLM_MASTER_KEY
-      export OPENAI_API_KEY LITELLM_MASTER_KEY
-      exec litellm --host 0.0.0.0 --port 4000 --config /tmp/litellm.yaml
-    '
+    ghcr.io/berriai/litellm:v1.111.1 --config /tmp/litellm.yaml --port 4000
+)
 ```
 
-Оставьте этот терминал работать. Вернитесь в первый терминал с игрой
-и введите тот же пароль. Команды создадут отдельный профиль Codex:
+Оставьте этот терминал работать. В первом терминале с игрой
+создайте отдельный профиль Codex:
 
 ```bash
-printf 'Повторите временный ключ шлюза: '
-IFS= read -r -s LITELLM_CLIENT_KEY
-printf '\n'
-: "${LITELLM_CLIENT_KEY:?Введите ключ шлюза}"
-export LITELLM_CLIENT_KEY
-
 DEMO_CODEX_HOME="$(mktemp -d)"
 uv run --locked --project "$DEMO/../.." python "$DEMO/catalog.py" \
   > "$DEMO_CODEX_HOME/catalog.json"

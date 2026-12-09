@@ -10,8 +10,5 @@ model_list:
       api_base: https://foundation-models.api.cloud.ru/v1
       api_key: os.environ/CLOUDRU_API_KEY
 
-general_settings:
-  master_key: os.environ/LITELLM_MASTER_KEY
-
 litellm_settings:
   turn_off_message_logging: true

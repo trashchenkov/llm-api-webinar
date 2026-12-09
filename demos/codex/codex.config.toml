@@ -10,7 +10,6 @@ set = { PATH = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin" }
 [model_providers.litellm_local]
 name = "Local LiteLLM"
 base_url = "http://127.0.0.1:4000/v1"
-env_key = "LITELLM_CLIENT_KEY"
 wire_api = "responses"
 request_max_retries = 0
 stream_max_retries = 0
