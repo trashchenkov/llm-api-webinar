@@ -49,13 +49,17 @@ nano .env
 
 | Что запускаем | Настройки в `.env` | Где получить ключ |
 |---|---|---|
-| GigaChat API v1/v2 | `GIGACHAT_CREDENTIALS`, `GIGACHAT_SCOPE` | [Sber Developers](https://developers.sber.ru/studio/workspaces/my-space/get/gigachat-api) |
+| GigaChat API v1/v2 | `GIGACHAT_CREDENTIALS`, `GIGACHAT_SCOPE`, `GIGACHAT_MODEL` | [Sber Developers](https://developers.sber.ru/studio/workspaces/my-space/get/gigachat-api) |
 | AI Studio | `OPENAI_API_KEY` | [AI Studio](https://aistudio.giga.chat/api-keys) |
 | Сравнение с Cloud.ru | `CLOUDRU_API_KEY`, `CLOUDRU_MODEL` | Проект Cloud.ru Foundation Models |
 
 `OPENAI_API_KEY` в этом проекте содержит **ключ AI Studio**. Такое имя
 использует библиотека OpenAI; адрес сервиса задаётся отдельно в `OPENAI_BASE_URL`.
 Ключ Cloud.ru нужен только для примеров сравнения площадок.
+
+Модели у площадок разные: классическую выбирает `GIGACHAT_MODEL`, у AI Studio
+и Cloud.ru свои идентификаторы. Так и задумано — сравниваем форматы API,
+а не поколения моделей.
 
 Если при OAuth для классического GigaChat получите `CERTIFICATE_VERIFY_FAILED`
 и не хотите настраивать сертификат для локального учебного запуска, поменяйте
