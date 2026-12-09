@@ -11,6 +11,13 @@ litellm_settings:
   request_timeout: 75
   telemetry: false
 
+# AI Studio ограничивает число запросов в минуту. Один ход агента — это десятки
+# запросов подряд, поэтому 429 шлюз выдерживает сам и повторяет с паузой.
+router_settings:
+  retry_policy:
+    RateLimitErrorRetries: 4
+  retry_after: 12
+
 general_settings:
   disable_spend_logs: true
   disable_error_logs: true
