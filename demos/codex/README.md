@@ -63,32 +63,31 @@ git -c user.name=Demo -c user.email=demo@example.invalid \
 
 Pi отправляет Chat Completions прямо в AI Studio. В [настройках](pi.models.json)
 видны адрес сервиса, модель и ссылка на переменную с ключом.
-Создадим отдельную папку настроек Pi:
+
+Запустите Pi из рабочей копии игры. Вставьте блок целиком: он создаст
+настройки в отдельной папке, откроет интерактивный Pi и передаст ему
+[задание](undo-test-prompt.txt) — написать тест отмены победного хода.
 
 ```bash
-PI_CONFIG="$(mktemp -d)"
-cp "$DEMO/pi.models.json" "$PI_CONFIG/models.json"
-AI_STUDIO_KEY="$(uv run --locked --project "$DEMO/../.." python -c '
+(
+  set -eu
+  PI_CONFIG="$(mktemp -d)"
+  cp "$DEMO/pi.models.json" "$PI_CONFIG/models.json"
+  AI_STUDIO_KEY="$(uv run --locked --project "$DEMO/../.." python -c '
 import sys
 from dotenv import dotenv_values
 print(dotenv_values(sys.argv[1], interpolate=False).get("OPENAI_API_KEY") or "")
 ' "$DEMO/../../.env")"
-: "${AI_STUDIO_KEY:?Добавьте ключ AI Studio в OPENAI_API_KEY файла .env}"
-```
+  : "${AI_STUDIO_KEY:?Добавьте ключ AI Studio в OPENAI_API_KEY файла .env}"
 
-Запустите Pi из рабочей копии игры. Команда откроет интерактивный Pi
-и сразу отправит [задание](undo-test-prompt.txt): написать тест, который
-проверяет отмену победного хода.
-
-```bash
-OPENAI_API_KEY="$AI_STUDIO_KEY" npm_config_ignore_scripts=true \
-  npx --yes --package @earendil-works/pi-coding-agent@1.7.0 pi \
-  --agent-dir "$PI_CONFIG" --no-session \
-  --no-mcp --no-extensions --no-skills --no-context-files --tools read,write \
-  --extension "$DEMO/pi-test-only.ts" \
-  --provider gigachat-studio --model GigaChat-4-708B-A41B \
-  -- "$(cat "$DEMO/undo-test-prompt.txt")"
-unset AI_STUDIO_KEY
+  OPENAI_API_KEY="$AI_STUDIO_KEY" npm_config_ignore_scripts=true \
+    npx --yes --package @earendil-works/pi-coding-agent@1.7.0 pi \
+    --agent-dir "$PI_CONFIG" --no-session \
+    --no-mcp --no-extensions --no-skills --no-context-files --tools read,write \
+    --extension "$DEMO/pi-test-only.ts" \
+    --provider gigachat-studio --model GigaChat-4-708B-A41B \
+    -- "$(cat "$DEMO/undo-test-prompt.txt")"
+)
 ```
 
 В окне Pi видно, как он читает `game.js` и `browser-harness.cjs`, затем
