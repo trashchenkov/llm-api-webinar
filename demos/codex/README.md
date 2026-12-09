@@ -15,8 +15,14 @@ GigaChat 4 708B в AI Studio.
 
 Нужны ключ AI Studio в `.env`, окружение Python из [быстрого старта](../../README.md#быстрый-старт),
 Git, Node.js, npm и `uv`. Практика с Pi и Codex рассчитана на **Bash** в macOS/Linux
-или WSL. Сам шлюз LiteLLM можно запустить и из PowerShell. Для одного
-блокнота Node.js не требуется.
+или **WSL2**. Нативный Windows без WSL не подходит: в PowerShell не выполнятся
+`mktemp`, `VAR=… команда` и `set -o pipefail`. Через PowerShell запускают только
+шлюз LiteLLM. Для одного блокнота Node.js не требуется.
+
+Сначала убедитесь, что доступны `node` и `curl` из того же терминала, где
+будете показывать: Codex запускает тест в своём окружении, и Node должен
+находиться по `PATH`. Если Node поставлен через nvm, `volta` или `asdf`,
+запустите терминал с уже активированной версией.
 
 В исходном стенде использовались **Node.js 22.19+**, **Pi 1.7.0**,
 **Codex CLI 0.172.0** и **LiteLLM 1.111.1**. Версии Pi, Codex и LiteLLM зафиксированы.
@@ -138,14 +144,21 @@ uv run --locked extras/run_litellm.py codex
 берётся из `.env`. Шлюз доступен только на `127.0.0.1:4000`, пароль ему не нужен.
 
 Оставьте этот терминал работать. В первом терминале с игрой
-создайте отдельный профиль Codex:
+создайте отдельный профиль Codex. Строка с `: "${DEMO:?…}"` останавливает
+подготовку, если переменная потеряна: иначе `catalog.json` и `config.toml`
+создадутся пустыми, и Codex уйдёт на `api.openai.com` с ошибкой 401.
 
 ```bash
+: "${DEMO:?Перейдите в терминал с рабочей копией игры, где задан DEMO}"
 DEMO_CODEX_HOME="$(mktemp -d)"
 uv run --locked --project "$DEMO/../.." python "$DEMO/catalog.py" \
   > "$DEMO_CODEX_HOME/catalog.json"
 sed "s|__CATALOG__|$DEMO_CODEX_HOME/catalog.json|" \
   "$DEMO/codex.config.toml" > "$DEMO_CODEX_HOME/config.toml"
+test -s "$DEMO_CODEX_HOME/catalog.json" && test -s "$DEMO_CODEX_HOME/config.toml" \
+  || { echo "Профиль Codex пуст: проверьте DEMO и вывод catalog.py" >&2; }
+curl -fsS -o /dev/null http://127.0.0.1:4000/v1/models \
+  || echo "LiteLLM не отвечает: запустите extras/run_litellm.py codex" >&2
 ```
 
 В [конфигурации Codex](codex.config.toml) адрес `127.0.0.1:4000` ведёт
@@ -197,6 +210,12 @@ node --test --test-reporter=tap undo.test.cjs
 <a id="offline-demo"></a>
 
 ## Если сеть или модель подвели
+
+Сначала две быстрые проверки. Если Codex отвечает ошибкой с адресом
+`api.openai.com`, профиль пуст или `CODEX_HOME` указывает не туда: повторите
+подготовку из шага 2. Если команда внутри Codex падает с
+`node: command not found`, Node не виден по `PATH` — перезапустите терминал
+с активированной версией Node и новой `CODEX_HOME`.
 
 В папке [solutions](solutions/) есть подготовленные тест и реализация Undo.
 С ними можно показать тот же переход от падающего теста к работающей игре

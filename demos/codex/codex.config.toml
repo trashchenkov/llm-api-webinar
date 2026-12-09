@@ -4,8 +4,7 @@ model_catalog_json = "__CATALOG__"
 web_search = "disabled"
 
 [shell_environment_policy]
-inherit = "none"
-set = { PATH = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin" }
+inherit = "core"
 
 [model_providers.litellm_local]
 name = "Local LiteLLM"
