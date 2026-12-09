@@ -52,7 +52,6 @@ nano .env
 | GigaChat API v1/v2 | `GIGACHAT_CREDENTIALS`, `GIGACHAT_SCOPE` | [Sber Developers](https://developers.sber.ru/studio/workspaces/my-space/get/gigachat-api) |
 | AI Studio | `OPENAI_API_KEY` | [AI Studio](https://aistudio.giga.chat/api-keys) |
 | Сравнение с Cloud.ru | `CLOUDRU_API_KEY`, `CLOUDRU_MODEL` | Проект Cloud.ru Foundation Models |
-| Локальный GPT2GIGA | `GPT2GIGA_API_KEY` | Придумайте отдельный пароль для своего шлюза |
 
 `OPENAI_API_KEY` в этом проекте содержит **ключ AI Studio**. Такое имя
 использует библиотека OpenAI; адрес сервиса задаётся отдельно в `OPENAI_BASE_URL`.
@@ -76,7 +75,8 @@ uv run --locked jupyter lab llm-api.ipynb
 ```
 
 Выполняйте ячейки сверху вниз. Перед примерами Responses и Messages запустите
-[GPT2GIGA](extras/README.md#local-gpt2giga) в отдельном терминале.
+[GPT2GIGA](extras/README.md#local-gpt2giga) в отдельном терминале. Он использует классический ключ GigaChat;
+отдельный пароль не нужен.
 
 ## Ход занятия
 
