@@ -76,27 +76,32 @@ print(dotenv_values(sys.argv[1], interpolate=False).get("OPENAI_API_KEY") or "")
 : "${AI_STUDIO_KEY:?Добавьте ключ AI Studio в OPENAI_API_KEY файла .env}"
 ```
 
-В [задании](undo-test-prompt.txt) просим проверить конкретное поведение:
-два хода вправо, снимок состояния, победный ход, Ctrl+Z, сравнение со снимком.
-`browser-harness.cjs` позволяет выполнить этот сценарий в Node.js:
-он запускает настоящий обработчик клавиатуры игры с небольшой заменой DOM.
-
-На этом шаге Pi доступны чтение файлов упражнения и запись только
-`undo.test.cjs`. Это ограничение задано [расширением](pi-test-only.ts).
+Запустите Pi из рабочей копии игры. Команда откроет интерактивный Pi
+и сразу отправит [задание](undo-test-prompt.txt): написать тест, который
+проверяет отмену победного хода.
 
 ```bash
-PI_TRACE="$(mktemp)"
 OPENAI_API_KEY="$AI_STUDIO_KEY" npm_config_ignore_scripts=true \
   npx --yes --package @earendil-works/pi-coding-agent@1.7.0 pi \
-  --agent-dir "$PI_CONFIG" -p --mode json --no-session \
+  --agent-dir "$PI_CONFIG" --no-session \
   --no-mcp --no-extensions --no-skills --no-context-files --tools read,write \
   --extension "$DEMO/pi-test-only.ts" \
   --provider gigachat-studio --model GigaChat-4-708B-A41B \
-  -- "$(cat "$DEMO/undo-test-prompt.txt")" > "$PI_TRACE"
+  -- "$(cat "$DEMO/undo-test-prompt.txt")"
 unset AI_STUDIO_KEY
 ```
 
-Откройте созданный тест, затем запустите его:
+В окне Pi видно, как он читает `game.js` и `browser-harness.cjs`, затем
+создаёт `undo.test.cjs`. [Расширение](pi-test-only.ts) разрешает Pi менять
+только этот тест: игру пока исправлять не нужно.
+
+Дождитесь ответа Pi и выйдите из него (Ctrl+D при пустом поле ввода).
+Откройте `undo.test.cjs`: тест запоминает состояние после двух ходов,
+делает третий, нажимает Ctrl+Z и сравнивает состояние со снимком. Снимок —
+это позиции, счётчик и надпись, не картинка. Браузер для теста не открывается:
+`browser-harness.cjs` вызывает тот же обработчик клавиатуры в Node.js.
+
+Запустите тест сами из той же папки:
 
 ```bash
 git status --short
@@ -153,22 +158,19 @@ sed "s|__CATALOG__|$DEMO_CODEX_HOME/catalog.json|" \
 
 ## 3. Codex добавляет отмену хода
 
-Передаём агенту [задание](undo-fix-prompt.txt): прочитать тест, изменить
-`game.js`, выполнить тест и сообщить результат. Журнал JSONL сохраняется
-в `$TRACE`, а `trace.py` показывает короткую сводку действий:
+В том же терминале с игрой запустите интерактивный Codex.
+[Задание](undo-fix-prompt.txt) подставится в качестве первого сообщения.
 
 ```bash
-TRACE="$(mktemp)"
-set -o pipefail
-CODEX_HOME="$DEMO_CODEX_HOME" codex exec --sandbox workspace-write --ephemeral --json -- \
-  "$(cat "$DEMO/undo-fix-prompt.txt")" \
-  | tee "$TRACE" \
-  | uv run --locked --project "$DEMO/../.." python -u "$DEMO/trace.py"
+CODEX_HOME="$DEMO_CODEX_HOME" codex --sandbox workspace-write --no-alt-screen \
+  -- "$(cat "$DEMO/undo-fix-prompt.txt")"
 ```
 
-Во время работы обращайте внимание на чтение файлов, правку кода
-и запуск теста. Если запрос прервался, сначала посмотрите, что агент
-уже успел изменить.
+Если Codex спросит, доверяете ли вы этой папке, подтвердите для только что
+созданной копии игры. На экране покажите, как Codex читает тест, меняет
+`game.js` и запускает проверку. Дождитесь результата и выйдите командой `/exit`.
+Если агент не закончил, посмотрите, что он успел изменить, прежде чем повторять
+запуск.
 
 <a name="codex-verify"></a>
 
@@ -192,9 +194,6 @@ node --test --test-reporter=tap undo.test.cjs
    затем Ctrl+Z. Игрок должен вернуться на старт, счётчик — на ноль.
 3. **Сброс игры.** Сделайте ход, нажмите «Заново», затем Ctrl+Z.
    Игра должна остаться в начальном состоянии.
-
-В разделе «Трасса выполнения» [блокнота](../../llm-api.ipynb) можно разобрать
-полный журнал из `$TRACE`. Сопоставьте события с тем, что видели в терминале.
 
 <a id="offline-demo"></a>
 
