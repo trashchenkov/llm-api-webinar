@@ -22,8 +22,9 @@ GPT2GIGA переводит его в GigaChat API, получает ответ 
 
 В `.env` нужны `GIGACHAT_CREDENTIALS`, подходящий `GIGACHAT_SCOPE`
 и придуманный вами `GPT2GIGA_API_KEY` — пароль локального шлюза.
-Если для GigaChat у вас настроен доверенный CA-файл, укажите его в
-`GIGACHAT_CA_BUNDLE_FILE`.
+Для соединения с классическим GigaChat действуют те же [настройки TLS](../README.md#quick-start),
+что и в блокноте. Если для учебного запуска выбран
+`GIGACHAT_VERIFY_SSL_CERTS=False`, оставьте `GIGACHAT_CA_BUNDLE_FILE` пустым.
 
 Запустите во втором терминале из корня материалов:
 
