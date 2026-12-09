@@ -5,3 +5,4 @@
 __pycache__/
 *.pyc
 gpt2giga.log
+**/.DS_Store
