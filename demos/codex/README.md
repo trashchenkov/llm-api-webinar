@@ -14,11 +14,12 @@ GigaChat 4 708B в AI Studio.
 ## Подготовка
 
 Нужны ключ AI Studio в `.env`, окружение Python из [быстрого старта](../../README.md#быстрый-старт),
-Git, Node.js, npm и Docker. Команды ниже рассчитаны на **Bash** в macOS/Linux
-или WSL. Для одного блокнота Node.js и Docker не требуются.
+Git, Node.js, npm и `uv`. Практика с Pi и Codex рассчитана на **Bash** в macOS/Linux
+или WSL. Сам шлюз LiteLLM можно запустить и из PowerShell. Для одного
+блокнота Node.js не требуется.
 
 В исходном стенде использовались **Node.js 22.19+**, **Pi 1.7.0**,
-**Codex CLI 0.172.0** и **LiteLLM 1.111.1**. Эти версии сохранены в командах.
+**Codex CLI 0.172.0** и **LiteLLM 1.111.1**. Версии Pi, Codex и LiteLLM зафиксированы.
 Если Codex ещё не установлен, для учебного окружения:
 
 ```bash
@@ -123,27 +124,14 @@ TEST_COMMIT="$(git rev-parse HEAD)"
 Codex использует Responses API. В нашем стенде LiteLLM принимает Responses
 и преобразует его в Chat Completions для AI Studio.
 
-В **новом терминале** перейдите в `demos/codex` внутри материалов и запустите
-шлюз. Ключ AI Studio читается из `.env`. Отдельный пароль не нужен:
-шлюз слушает только на этом компьютере. Вставьте блок целиком:
+В **новом терминале** из корня репозитория запустите LiteLLM:
 
 ```bash
-(
-  set -eu
-  OPENAI_API_KEY="$(uv run --locked --project ../.. python -c '
-from dotenv import dotenv_values
-print(dotenv_values("../../.env", interpolate=False).get("OPENAI_API_KEY") or "")
-')"
-  : "${OPENAI_API_KEY:?Добавьте ключ AI Studio в OPENAI_API_KEY файла .env}"
-  export OPENAI_API_KEY
-  docker run --rm -p 127.0.0.1:4000:4000 \
-    --env OPENAI_API_KEY \
-    --env LITELLM_DANGEROUSLY_PERMIT_WEAK_OR_UNSET_MASTER_KEY=true \
-    --env LITELLM_CORS_ORIGINS=http://127.0.0.1:4000 \
-    --mount "type=bind,src=$PWD/litellm.yaml,dst=/tmp/litellm.yaml,readonly" \
-    ghcr.io/berriai/litellm:v1.111.1 --config /tmp/litellm.yaml --port 4000
-)
+uv run --locked extras/run_litellm.py codex
 ```
+
+При первом запуске `uv` скачает зависимости в отдельное окружение. Ключ AI Studio
+берётся из `.env`. Шлюз доступен только на `127.0.0.1:4000`, пароль ему не нужен.
 
 Оставьте этот терминал работать. В первом терминале с игрой
 создайте отдельный профиль Codex:

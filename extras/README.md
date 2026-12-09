@@ -60,43 +60,27 @@ GPT2GIGA_ENABLE_API_KEY_AUTH=False
 и `gigachat-cloudru`. Клиент обращается к одному локальному адресу,
 а поле `model` определяет, куда шлюз отправит запрос.
 
-Для запуска нужны Docker и настройки в `.env`:
+Для запуска нужны уже установленный `uv` и настройки в `.env`:
 
 - `OPENAI_API_KEY` — ключ AI Studio;
 - `CLOUDRU_API_KEY` — ключ Cloud.ru;
 - `CLOUDRU_MODEL` — идентификатор модели из каталога Cloud.ru.
 
-Из корня материалов, в Bash. Вставьте блок целиком:
+Из корня репозитория:
 
 ```bash
-(
-  set -eu
-  env_value() {
-    uv run --locked python -c 'import sys; from dotenv import dotenv_values; print(dotenv_values(".env", interpolate=False).get(sys.argv[1]) or "")' "$1"
-  }
-  OPENAI_API_KEY="$(env_value OPENAI_API_KEY)"
-  CLOUDRU_API_KEY="$(env_value CLOUDRU_API_KEY)"
-  CLOUDRU_MODEL="$(env_value CLOUDRU_MODEL)"
-  : "${OPENAI_API_KEY:?Добавьте ключ AI Studio в .env}"
-  : "${CLOUDRU_API_KEY:?Добавьте ключ Cloud.ru в .env}"
-  : "${CLOUDRU_MODEL:?Укажите ID модели Cloud.ru в .env}"
-  CLOUDRU_LITELLM_MODEL="openai/$CLOUDRU_MODEL"
-  export OPENAI_API_KEY CLOUDRU_API_KEY CLOUDRU_LITELLM_MODEL
-  docker run --rm -p 127.0.0.1:4001:4000 \
-    --env OPENAI_API_KEY --env CLOUDRU_API_KEY --env CLOUDRU_LITELLM_MODEL \
-    --env LITELLM_DANGEROUSLY_PERMIT_WEAK_OR_UNSET_MASTER_KEY=true \
-    --env LITELLM_CORS_ORIGINS=http://127.0.0.1:4001 \
-    --mount "type=bind,src=$PWD/extras/litellm-providers.yaml,dst=/tmp/litellm.yaml,readonly" \
-    ghcr.io/berriai/litellm:v1.111.1 --config /tmp/litellm.yaml --port 4000
-)
+uv run --locked extras/run_litellm.py compare
 ```
+
+`uv` установит зафиксированную версию LiteLLM отдельно от блокнота. При первом
+запуске потребуется скачать зависимости. Ключи берутся из `.env`.
 
 Теперь выполните пример [LiteLLM в блокноте](../llm-api.ipynb#litellm-switch).
 Отдельный пароль не нужен: шлюз доступен только на этом компьютере.
-Ключи площадок читает LiteLLM. Не открывайте его порт в сеть.
+Не открывайте его порт в сеть.
 
 В выводе видно, какая площадка ответила и с каким HTTP-статусом.
-После занятия остановите контейнер клавишами Ctrl+C.
+После занятия остановите шлюз клавишами Ctrl+C.
 
 Для Codex используется [другая конфигурация LiteLLM](../demos/codex/README.md#codex-setup):
 она также переводит Responses в Chat Completions. Оба примера можно держать
